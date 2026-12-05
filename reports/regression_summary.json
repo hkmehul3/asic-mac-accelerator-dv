@@ -1,0 +1,89 @@
+{
+  "lint_clean": true,
+  "sv_seeds": [
+    {
+      "seed": 101,
+      "functional_coverage_pct": 100.0,
+      "beats": 6165,
+      "vectors_checked": 386,
+      "sb_mismatches": 0,
+      "sva_checks": 9706,
+      "sva_errors": 0,
+      "passed": true
+    },
+    {
+      "seed": 2026,
+      "functional_coverage_pct": 100.0,
+      "beats": 5931,
+      "vectors_checked": 386,
+      "sb_mismatches": 0,
+      "sva_checks": 9018,
+      "sva_errors": 0,
+      "passed": true
+    },
+    {
+      "seed": 4096,
+      "functional_coverage_pct": 100.0,
+      "beats": 6256,
+      "vectors_checked": 386,
+      "sb_mismatches": 0,
+      "sva_checks": 9532,
+      "sva_errors": 0,
+      "passed": true
+    },
+    {
+      "seed": 8888,
+      "functional_coverage_pct": 100.0,
+      "beats": 6079,
+      "vectors_checked": 386,
+      "sb_mismatches": 0,
+      "sva_checks": 9134,
+      "sva_errors": 0,
+      "passed": true
+    },
+    {
+      "seed": 99991,
+      "functional_coverage_pct": 100.0,
+      "beats": 6114,
+      "vectors_checked": 386,
+      "sb_mismatches": 0,
+      "sva_checks": 9330,
+      "sva_errors": 0,
+      "passed": true
+    }
+  ],
+  "cpp_cosim": {
+    "cycles": 30155,
+    "beats": 24806,
+    "vectors_checked": 1500,
+    "mismatches": 0,
+    "active_cycles": 29194,
+    "stall_cycles": 0,
+    "zero_skip_cycles": 3132,
+    "idle_cycles": 963,
+    "passed": true
+  },
+  "code_coverage": {
+    "line": {
+      "pct": 96.0,
+      "hit": 24,
+      "total": 25
+    },
+    "toggle": {
+      "pct": 83.0,
+      "hit": 1661,
+      "total": 2000
+    },
+    "branch": {
+      "pct": 90.0,
+      "hit": 45,
+      "total": 50
+    },
+    "expr": {
+      "pct": 75.9,
+      "hit": 66,
+      "total": 87
+    }
+  },
+  "bug_injection_caught": true
+}

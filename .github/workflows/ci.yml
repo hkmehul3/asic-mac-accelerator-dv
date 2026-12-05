@@ -1,0 +1,17 @@
+name: CI - ASIC Design Verification (Verilator)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dv-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Run Full Lint, Multi-Seed SV DV, C++17 Co-Sim Coverage & Bug-Injection Suite
+        run: python3 scripts/run_regression.py

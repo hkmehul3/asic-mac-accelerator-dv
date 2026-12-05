@@ -1,0 +1,7 @@
+build/
+reports/*.vcd
+reports/*.dat
+reports/coverage_annotated/
+__pycache__/
+*.pyc
+.DS_Store
