@@ -1,15 +1,15 @@
-# ASIC AI MAC Accelerator — SystemVerilog RTL & Design Verification Suite
+# ASIC AI MAC Accelerator — SystemVerilog RTL, Design Verification & Physical Design PPA Suite
 
-A complete **SystemVerilog RTL + UVM-style Design Verification + C++17 Verilator Co-Simulation + Python Regression & Coverage** project verifying a pipelined **INT8×INT8 → INT32 AI Multiply-Accumulate (MAC) Data Center Accelerator IP** with AXI-Stream ready/valid handshakes, decoupling FIFOs, green zero-operand skipping telemetry, and CSR registers.
+A complete open-source **ASIC Frontend + Design Verification + RTL-to-Gate Synthesis & PPA (Power, Performance, Area)** project targeting a pipelined **INT8×INT8 → INT32 Green Data Center AI Multiply-Accumulate (MAC) Accelerator IP** (`mac_accel_top.sv`) with AXI-Stream ready/valid handshakes, decoupling skid FIFOs, zero-operand power-saving telemetry, and CSR registers.
 
-## Architecture Under Verification
+## Architecture Under Verification & Synthesis
 
 ```text
                     +-------------------------------------------------------+
  s_axis (INT8 a,b,  |                    mac_accel_top                      | m_axis (INT32 result,
          tlast)     |  +-----------+    +-------------+    +------------+   |         overflow)
  ------------------>|->| skid_fifo |--->| mac_pe_pipe |--->| skid_fifo  |---|-->
-  ready / valid     |  | (depth 8) |    | (3-stage    |    | (depth 8)  |   |  ready / valid
+  ready / valid     |  | (depth N) |    | (3-stage    |    | (depth N)  |   |  ready / valid
                     |  +-----------+    |  INT8->32)  |    +------------+   |
                     |                   +------+------+                     |
   CSR Bus (0x0-0x6) |  [CTRL, STATUS, PERF_ACTIVE/STALL/ZERO/IDLE, SCRATCH] |
@@ -17,29 +17,41 @@ A complete **SystemVerilog RTL + UVM-style Design Verification + C++17 Verilator
                     +-------------------------------------------------------+
                                                ▲
                                     [mac_accel_sva.sv Checker]
-                        (AXI-Stream stability, FIFO bounds, reset invariants)
 ```
 
-## Verification Methodology
+## 1. Design Verification Results (`python3 scripts/run_regression.py`)
 
-1. **Zero-Warning RTL Lint:** `verilator --lint-only -Wall` across `skid_fifo.sv`, `mac_pe_pipe.sv`, and `mac_accel_top.sv`.
-2. **UVM-Style SystemVerilog Class-Based Testbench (`dv/sv/`):**
-   - `mac_txn`: Transaction item with operands, `last`, and inter-beat bubbles.
-   - `mac_scoreboard`: Bit-accurate **Golden Reference Model** predicting exact INT32 two's-complement sums + signed overflow flags across arbitrary vector lengths (`1..64`) and backpressure stalls.
-   - `mac_coverage`: **16-bin Functional Coverage Collector** spanning operand sign/corner quadrants (`pos*pos`, `pos*neg`, `neg*pos`, `neg*neg`, `zero_skip`, `INT8_MIN^2`), vector lengths (`1`, `2..4`, `5..16`, `17..64`), backpressure regimes (`no_stall`, `rand_stall`, `heavy_bp`, `input_bubble`), and control corners (`csr_soft_clear`, `mid_stream_rst`).
-   - `mac_accel_sva.sv`: Protocol & microarchitecture assertion checker verifying AXI-Stream `valid && !ready` payload stability, FIFO occupancy bounds, and reset recovery.
-3. **C++17 Verilator Co-Simulation + Code Coverage (`dv/cpp/sim_main.cpp`):**
-   - Drives **1,500 randomized vectors (~30,000+ cycles)** with deliberate 30-cycle FIFO-saturation backpressure bursts, full CSR register decode verification, VCD waveform dumping, and Verilator line/toggle/branch/expression code coverage (`verilator_coverage`).
-4. **Mutation / Bug-Injection Self-Verification:**
-   - Recompiles RTL with `-DBUG_INJECT_SKIP_LAST` (injects a `+1` arithmetic fault on vector emit) and proves the DV scoreboard automatically fails and pinpoints the exact mismatched vector (`[SB_FAIL] Vector #1 mismatch! Expected=16384 Actual=16385`).
+- **Strict RTL Lint (`verilator --lint-only -Wall`):** **0 warnings** across `skid_fifo.sv`, `mac_pe_pipe.sv`, and `mac_accel_top.sv`.
+- **5-Seed SystemVerilog UVM-Style DV (`dv/sv/`):** **100.0% functional coverage (16/16 bins)** on every seed (`30,545` beats, `1,930` vectors checked, `46,720` SVA checks, **0 errors**).
+- **C++17 Verilator Co-Simulation & Code Coverage (`dv/cpp/sim_main.cpp`):** **30,155 cycles**, **24,806 beats**, **1,500 vectors**, **0 mismatches**, **96.0% line / 90.0% branch / 83.0% toggle coverage**.
+- **Mutation Bug-Injection Verification (`-DBUG_INJECT_SKIP_LAST`):** Automatically caught by the golden scoreboard (`Expected=16384 Actual=16385`).
+
+## 2. Synthesis, TCL/SDC & PPA Pareto Sweep (`python3 eda/scripts/ppa_sweep.py`)
+
+Synthesized with **Yosys 0.71 TCL (`eda/tcl/synth_ppa.tcl`)** + **ABC NLDM technology mapping** against a 28nm-class CMOS Liberty library (`eda/lib/cmos_stdcells.lib`) and audited against **500 MHz SDC constraints (`eda/constraints/mac_accel_top.sdc`)** via a standalone **TCL sign-off checker (`eda/tcl/ppa_check.tcl`)**:
+
+| Recipe | FIFO Depth | Total Cells | DFFs | Area (µm²) | Logic Levels | ABC STA Delay (ps) | Est. Fmax (MHz) | Setup Slack @ 500 MHz | TCL Sign-Off |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `area` | 4 | 2,606 | 467 | 7,485.8 | 46 | 1,203.3 | 700.1 | +571.7 ps | Depth > 45 |
+| `balanced` | 4 | 2,861 | 467 | 7,631.7 | 31 | 941.8 | **857.0** | **+833.2 ps** | **PASS** |
+| `area` | 8 | 3,270 | 675 | 10,222.2 | 46 | 1,204.3 | 699.6 | +570.7 ps | Depth > 45 |
+| `balanced` | 8 | 3,773 | 675 | 10,506.4 | 33 | 988.8 | **823.9** | **+786.2 ps** | **PASS** |
+| `speed` (-D 700ps) | 8 | 3,790 | 675 | 10,533.2 | 33 | 1,083.9 | 764.0 | +691.1 ps | **PASS** |
+| `balanced` | 16 | 5,066 | 1,083 | 15,821.8 | 33 | 970.3 | **836.6** | **+804.7 ps** | **PASS** |
+
+- **Key PPA Findings:**
+  - Switching `FIFO_DEPTH=8` from `area` to `balanced` cut logic depth **28.3% (`46 → 33` levels)** and NLDM delay **17.9% (`1,204.3 → 988.8 ps`)**, lifting Fmax to **823.9 MHz** for only **+2.8% area**.
+  - Over-constraining ABC at `-D 700 ps` (`speed`) increased cell count while degrading fanout-loaded arrival time (`988.8 → 1,083.9 ps`), highlighting real-world timing over-constraint effects.
+  - **VCD Switching-Activity Power Analysis (`reports/mac_accel_wave.vcd`):** Analyzed **27,943 VCD timestamps / 218,275 signal toggles** and verified **12.63% multiplier activity reduction** (`3,132 / 24,806` beats) via zero-operand skipping.
 
 ## Running Locally
 
 ```bash
-# Requires Verilator 5.x + Python 3 + C++17 compiler
-python3 scripts/run_regression.py
+# Requires Verilator 5.x, Yosys, tclsh, Python 3, C++17
+python3 scripts/run_regression.py   # Lint, 5-seed SV DV, C++17 co-sim + code coverage, mutation test
+python3 eda/scripts/ppa_sweep.py    # 7-config Yosys/ABC TCL synthesis, SDC/PPA TCL sign-off & VCD power analysis
 ```
 
-Outputs a structured report to `reports/regression_summary.json`, annotated coverage under `reports/coverage_annotated/`, and VCD waveforms under `reports/mac_accel_wave.vcd`.
-
-See [`docs/LEARN_ASIC_DV_GUIDE.md`](./docs/LEARN_ASIC_DV_GUIDE.md) for a concise Design Verification & UVM technical walkthrough of every module in this repository.
+## Study Guides
+- [`docs/LEARN_ASIC_DV_GUIDE.md`](./docs/LEARN_ASIC_DV_GUIDE.md) — Design Verification, AXI-Stream, UVM, SVA & Coverage guide.
+- [`docs/LEARN_PHYSICAL_DESIGN_GUIDE.md`](./docs/LEARN_PHYSICAL_DESIGN_GUIDE.md) — RTL-to-GDSII, STA (Setup/Hold), SDC, TCL, CMOS Power & PPA guide.

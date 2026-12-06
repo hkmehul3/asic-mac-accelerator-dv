@@ -1,0 +1,345 @@
+library(cmos_green_28nm) {
+  delay_model : table_lookup;
+  time_unit : "1ps";
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  capacitive_load_unit (1, ff);
+  slew_lower_threshold_pct_rise : 20;
+  slew_upper_threshold_pct_rise : 80;
+  slew_lower_threshold_pct_fall : 20;
+  slew_upper_threshold_pct_fall : 80;
+  input_threshold_pct_rise : 50;
+  input_threshold_pct_fall : 50;
+  output_threshold_pct_rise : 50;
+  output_threshold_pct_fall : 50;
+  nom_process : 1.0;
+  nom_temperature : 25.0;
+  nom_voltage : 0.9;
+
+  lu_table_template(t2x2) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("10.0, 100.0");
+    index_2 ("2.0, 20.0");
+  }
+
+  cell(INV_X1) {
+    area : 1.0;
+    cell_leakage_power : 0.012;
+    pin(A) { direction : input; capacitance : 1.2; }
+    pin(Y) {
+      direction : output;
+      function : "(!A)";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise(t2x2) { values("16.0, 28.0", "24.0, 38.0"); }
+        cell_fall(t2x2) { values("14.0, 24.0", "22.0, 34.0"); }
+        rise_transition(t2x2) { values("14.0, 32.0", "20.0, 42.0"); }
+        fall_transition(t2x2) { values("12.0, 28.0", "18.0, 38.0"); }
+      }
+    }
+  }
+
+  cell(BUF_X1) {
+    area : 1.5;
+    cell_leakage_power : 0.018;
+    pin(A) { direction : input; capacitance : 1.2; }
+    pin(Y) {
+      direction : output;
+      function : "A";
+      max_capacitance : 80.0;
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(t2x2) { values("26.0, 40.0", "34.0, 50.0"); }
+        cell_fall(t2x2) { values("24.0, 36.0", "32.0, 46.0"); }
+        rise_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+    }
+  }
+
+  cell(NAND2_X1) {
+    area : 1.5;
+    cell_leakage_power : 0.019;
+    pin(A) { direction : input; capacitance : 1.4; }
+    pin(B) { direction : input; capacitance : 1.4; }
+    pin(Y) {
+      direction : output;
+      function : "(!(A * B))";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("22.0, 36.0", "30.0, 46.0"); }
+        cell_fall(t2x2) { values("20.0, 32.0", "28.0, 42.0"); }
+        rise_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+      timing() {
+        related_pin : "B"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("23.0, 37.0", "31.0, 47.0"); }
+        cell_fall(t2x2) { values("21.0, 33.0", "29.0, 43.0"); }
+        rise_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+    }
+  }
+
+  cell(NOR2_X1) {
+    area : 1.6;
+    cell_leakage_power : 0.020;
+    pin(A) { direction : input; capacitance : 1.5; }
+    pin(B) { direction : input; capacitance : 1.5; }
+    pin(Y) {
+      direction : output;
+      function : "(!(A + B))";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("25.0, 40.0", "34.0, 52.0"); }
+        cell_fall(t2x2) { values("20.0, 32.0", "28.0, 42.0"); }
+        rise_transition(t2x2) { values("18.0, 38.0", "24.0, 48.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+      timing() {
+        related_pin : "B"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("26.0, 41.0", "35.0, 53.0"); }
+        cell_fall(t2x2) { values("21.0, 33.0", "29.0, 43.0"); }
+        rise_transition(t2x2) { values("18.0, 38.0", "24.0, 48.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+    }
+  }
+
+  cell(AND2_X1) {
+    area : 2.0;
+    cell_leakage_power : 0.025;
+    pin(A) { direction : input; capacitance : 1.4; }
+    pin(B) { direction : input; capacitance : 1.4; }
+    pin(Y) {
+      direction : output;
+      function : "(A * B)";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A"; timing_sense : positive_unate;
+        cell_rise(t2x2) { values("32.0, 46.0", "40.0, 56.0"); }
+        cell_fall(t2x2) { values("30.0, 42.0", "38.0, 52.0"); }
+        rise_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+      timing() {
+        related_pin : "B"; timing_sense : positive_unate;
+        cell_rise(t2x2) { values("33.0, 47.0", "41.0, 57.0"); }
+        cell_fall(t2x2) { values("31.0, 43.0", "39.0, 53.0"); }
+        rise_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+    }
+  }
+
+  cell(OR2_X1) {
+    area : 2.0;
+    cell_leakage_power : 0.025;
+    pin(A) { direction : input; capacitance : 1.4; }
+    pin(B) { direction : input; capacitance : 1.4; }
+    pin(Y) {
+      direction : output;
+      function : "(A + B)";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A"; timing_sense : positive_unate;
+        cell_rise(t2x2) { values("34.0, 48.0", "42.0, 58.0"); }
+        cell_fall(t2x2) { values("30.0, 42.0", "38.0, 52.0"); }
+        rise_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+      timing() {
+        related_pin : "B"; timing_sense : positive_unate;
+        cell_rise(t2x2) { values("35.0, 49.0", "43.0, 59.0"); }
+        cell_fall(t2x2) { values("31.0, 43.0", "39.0, 53.0"); }
+        rise_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+        fall_transition(t2x2) { values("14.0, 30.0", "20.0, 40.0"); }
+      }
+    }
+  }
+
+  cell(XOR2_X1) {
+    area : 3.2;
+    cell_leakage_power : 0.038;
+    pin(A) { direction : input; capacitance : 1.8; }
+    pin(B) { direction : input; capacitance : 1.8; }
+    pin(Y) {
+      direction : output;
+      function : "(A ^ B)";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A";
+        cell_rise(t2x2) { values("44.0, 58.0", "52.0, 68.0"); }
+        cell_fall(t2x2) { values("42.0, 56.0", "50.0, 66.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+      timing() {
+        related_pin : "B";
+        cell_rise(t2x2) { values("45.0, 59.0", "53.0, 69.0"); }
+        cell_fall(t2x2) { values("43.0, 57.0", "51.0, 67.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+    }
+  }
+
+  cell(XNOR2_X1) {
+    area : 3.2;
+    cell_leakage_power : 0.038;
+    pin(A) { direction : input; capacitance : 1.8; }
+    pin(B) { direction : input; capacitance : 1.8; }
+    pin(Y) {
+      direction : output;
+      function : "(!(A ^ B))";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A";
+        cell_rise(t2x2) { values("44.0, 58.0", "52.0, 68.0"); }
+        cell_fall(t2x2) { values("42.0, 56.0", "50.0, 66.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+      timing() {
+        related_pin : "B";
+        cell_rise(t2x2) { values("45.0, 59.0", "53.0, 69.0"); }
+        cell_fall(t2x2) { values("43.0, 57.0", "51.0, 67.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+    }
+  }
+
+  cell(AOI21_X1) {
+    area : 2.2;
+    cell_leakage_power : 0.027;
+    pin(A) { direction : input; capacitance : 1.5; }
+    pin(B) { direction : input; capacitance : 1.5; }
+    pin(C) { direction : input; capacitance : 1.5; }
+    pin(Y) {
+      direction : output;
+      function : "(!((A * B) + C))";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("30.0, 44.0", "38.0, 54.0"); }
+        cell_fall(t2x2) { values("26.0, 40.0", "34.0, 50.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 32.0", "22.0, 42.0"); }
+      }
+      timing() {
+        related_pin : "B"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("31.0, 45.0", "39.0, 55.0"); }
+        cell_fall(t2x2) { values("27.0, 41.0", "35.0, 51.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 32.0", "22.0, 42.0"); }
+      }
+      timing() {
+        related_pin : "C"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("28.0, 42.0", "36.0, 52.0"); }
+        cell_fall(t2x2) { values("24.0, 38.0", "32.0, 48.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 32.0", "22.0, 42.0"); }
+      }
+    }
+  }
+
+  cell(OAI21_X1) {
+    area : 2.2;
+    cell_leakage_power : 0.027;
+    pin(A) { direction : input; capacitance : 1.5; }
+    pin(B) { direction : input; capacitance : 1.5; }
+    pin(C) { direction : input; capacitance : 1.5; }
+    pin(Y) {
+      direction : output;
+      function : "(!((A + B) * C))";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("31.0, 45.0", "39.0, 55.0"); }
+        cell_fall(t2x2) { values("27.0, 41.0", "35.0, 51.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 32.0", "22.0, 42.0"); }
+      }
+      timing() {
+        related_pin : "B"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("32.0, 46.0", "40.0, 56.0"); }
+        cell_fall(t2x2) { values("28.0, 42.0", "36.0, 52.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 32.0", "22.0, 42.0"); }
+      }
+      timing() {
+        related_pin : "C"; timing_sense : negative_unate;
+        cell_rise(t2x2) { values("28.0, 42.0", "36.0, 52.0"); }
+        cell_fall(t2x2) { values("24.0, 38.0", "32.0, 48.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 32.0", "22.0, 42.0"); }
+      }
+    }
+  }
+
+  cell(MUX2_X1) {
+    area : 3.5;
+    cell_leakage_power : 0.041;
+    pin(A) { direction : input; capacitance : 1.6; }
+    pin(B) { direction : input; capacitance : 1.6; }
+    pin(S) { direction : input; capacitance : 1.8; }
+    pin(Y) {
+      direction : output;
+      function : "((A * (!S)) + (B * S))";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "A";
+        cell_rise(t2x2) { values("40.0, 54.0", "48.0, 64.0"); }
+        cell_fall(t2x2) { values("38.0, 52.0", "46.0, 62.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+      timing() {
+        related_pin : "B";
+        cell_rise(t2x2) { values("40.0, 54.0", "48.0, 64.0"); }
+        cell_fall(t2x2) { values("38.0, 52.0", "46.0, 62.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+      timing() {
+        related_pin : "S";
+        cell_rise(t2x2) { values("44.0, 58.0", "52.0, 68.0"); }
+        cell_fall(t2x2) { values("42.0, 56.0", "50.0, 66.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+    }
+  }
+
+  cell(DFF_X1) {
+    area : 6.0;
+    cell_leakage_power : 0.085;
+    ff(IQ, IQN) {
+      clocked_on : "CLK";
+      next_state : "D";
+    }
+    pin(CLK) { direction : input; clock : true; capacitance : 2.2; }
+    pin(D) { direction : input; capacitance : 1.5; }
+    pin(Q) {
+      direction : output;
+      function : "IQ";
+      max_capacitance : 60.0;
+      timing() {
+        related_pin : "CLK";
+        timing_type : rising_edge;
+        cell_rise(t2x2) { values("62.0, 78.0", "70.0, 88.0"); }
+        cell_fall(t2x2) { values("58.0, 74.0", "66.0, 84.0"); }
+        rise_transition(t2x2) { values("18.0, 36.0", "24.0, 46.0"); }
+        fall_transition(t2x2) { values("16.0, 34.0", "22.0, 44.0"); }
+      }
+    }
+  }
+}

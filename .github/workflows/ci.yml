@@ -1,4 +1,4 @@
-name: CI - ASIC Design Verification (Verilator)
+name: CI - ASIC DV & Physical Design PPA (Verilator + Yosys + TCL)
 
 on:
   push:
@@ -7,11 +7,13 @@ on:
     branches: [ main ]
 
 jobs:
-  dv-regression:
+  dv-and-ppa:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Verilator
-        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Install Verilator, Yosys, and Tcl
+        run: sudo apt-get update && sudo apt-get install -y verilator yosys tcl
       - name: Run Full Lint, Multi-Seed SV DV, C++17 Co-Sim Coverage & Bug-Injection Suite
         run: python3 scripts/run_regression.py
+      - name: Run Yosys TCL Synthesis, SDC/PPA TCL Sign-Off & VCD Power Analysis
+        run: python3 eda/scripts/ppa_sweep.py
