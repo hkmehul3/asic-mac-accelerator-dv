@@ -132,4 +132,8 @@ module mac_pe_pipe (
             end
         end
     end
+
+`ifdef FORMAL_MAC_PE
+    `include "formal/mac_pe_formal.svh"
+`endif
 endmodule

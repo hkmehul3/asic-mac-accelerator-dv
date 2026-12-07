@@ -2,6 +2,8 @@ build/
 reports/*.vcd
 reports/*.dat
 reports/coverage_annotated/
+formal/reports/*.smt2
+formal/reports/*.vcd
 __pycache__/
 *.pyc
 .DS_Store

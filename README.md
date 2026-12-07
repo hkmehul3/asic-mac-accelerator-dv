@@ -44,14 +44,30 @@ Synthesized with **Yosys 0.71 TCL (`eda/tcl/synth_ppa.tcl`)** + **ABC NLDM techn
   - Over-constraining ABC at `-D 700 ps` (`speed`) increased cell count while degrading fanout-loaded arrival time (`988.8 → 1,083.9 ps`), highlighting real-world timing over-constraint effects.
   - **VCD Switching-Activity Power Analysis (`reports/mac_accel_wave.vcd`):** Analyzed **27,943 VCD timestamps / 218,275 signal toggles** and verified **12.63% multiplier activity reduction** (`3,132 / 24,806` beats) via zero-operand skipping.
 
+## 3. Formal Property Verification (FPV) (`python3 formal/run_formal.py`)
+
+Mathematical formal proofs executed with **Yosys 0.71 (`yosys-smtbmc`) + Microsoft Z3 SMT Solver** (see [`formal/FORMAL_TESTPLAN.md`](./formal/FORMAL_TESTPLAN.md)):
+
+| Target Module | Abstraction Technique | BMC | Unbounded k-Induction (`t=0..∞`) | Cover Witnesses | Solve Time |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `skid_fifo.sv` | `DATA_W=8, DEPTH=4` + **Jasper-Style 2-Packet Symbolic Shadow Queue (`$anyconst`)** | **PASS (20)** | **PROVED (∞)** | **3/3 REACHED** | `2.01s / 0.10s / 0.07s` |
+| `mac_pe_pipe.sv` | **Independent Formal Golden Reference Model** (33-bit exact signed MAC + overflow) | **PASS (20)** | **PROVED (∞)** | **3/3 REACHED** | `1.80s / 0.10s / 0.08s` |
+| `mac_pe_pipe.sv` *(Mutant)* | Formal Mutation CEX Check (`-DBUG_INJECT_SKIP_LAST`) | **CEX CAUGHT** | — | VCD CEX dumped | `0.06s` |
+| `mac_accel_top.sv` | **FIFO Depth Abstraction** (`IN_FIFO_DEPTH=2, OUT_FIFO_DEPTH=2`) | **PASS (16)** | — | **2/2 REACHED** | `3.45s / 0.09s` |
+
+- **Unbounded Proofs (`t = 0 .. ∞`):** Proved FIFO occupancy bounds, pointer-to-occupancy structural invariants, strict 2-packet symbolic data integrity & FIFO ordering, simultaneous push+pop on full, AXI-Stream backpressure stability, bit-exact signed INT8→INT32 MAC equivalence, zero-operand power-skip soundness, and bounded liveness via temporal **k-induction**.
+- **Non-Vacuity & Mutation Proof:** Reached **8/8 formal cover witnesses** (generating VCD witness traces) and verified Z3 automatically falsifies `-DBUG_INJECT_SKIP_LAST` in **0.06 s** with a minimal Counterexample (CEX) VCD trace.
+
 ## Running Locally
 
 ```bash
-# Requires Verilator 5.x, Yosys, tclsh, Python 3, C++17
+# Requires Verilator 5.x, Yosys 0.71 + yosys-smtbmc + Z3, tclsh, Python 3, C++17
 python3 scripts/run_regression.py   # Lint, 5-seed SV DV, C++17 co-sim + code coverage, mutation test
+python3 formal/run_formal.py        # Yosys + Z3 BMC, unbounded k-induction, 8/8 covers & mutation CEX
 python3 eda/scripts/ppa_sweep.py    # 7-config Yosys/ABC TCL synthesis, SDC/PPA TCL sign-off & VCD power analysis
 ```
 
 ## Study Guides
+- [`docs/LEARN_FORMAL_VERIFICATION_GUIDE.md`](./docs/LEARN_FORMAL_VERIFICATION_GUIDE.md) — FPV, BMC vs. k-Induction, Abstraction Techniques, SVA Temporal Logic & Vacuity guide.
 - [`docs/LEARN_ASIC_DV_GUIDE.md`](./docs/LEARN_ASIC_DV_GUIDE.md) — Design Verification, AXI-Stream, UVM, SVA & Coverage guide.
 - [`docs/LEARN_PHYSICAL_DESIGN_GUIDE.md`](./docs/LEARN_PHYSICAL_DESIGN_GUIDE.md) — RTL-to-GDSII, STA (Setup/Hold), SDC, TCL, CMOS Power & PPA guide.

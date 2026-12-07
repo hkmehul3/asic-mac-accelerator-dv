@@ -1,0 +1,45 @@
+{
+  "solver": "z3",
+  "engine": "yosys-smtbmc",
+  "results": [
+    {
+      "module": "skid_fifo",
+      "abstraction": "DATA_W=8, DEPTH=4 + 2-Packet Symbolic Shadow Queue ($anyconst)",
+      "bmc_depth": 20,
+      "bmc_status": "PASS",
+      "bmc_sec": 2.013,
+      "kinduction_status": "PROVED (Unbounded t=0..inf)",
+      "kinduction_sec": 0.102,
+      "covers_reached": 3,
+      "cover_sec": 0.072
+    },
+    {
+      "module": "mac_pe_pipe",
+      "abstraction": "Independent Formal Golden Reference Model (Exact 33-bit Signed MAC)",
+      "bmc_depth": 20,
+      "bmc_status": "PASS",
+      "bmc_sec": 1.802,
+      "kinduction_status": "PROVED (Unbounded t=0..inf)",
+      "kinduction_sec": 0.099,
+      "covers_reached": 3,
+      "cover_sec": 0.077
+    },
+    {
+      "module": "mac_pe_pipe (-DBUG_INJECT_SKIP_LAST)",
+      "mode": "Formal Mutation CEX Check",
+      "status": "CEX_CAUGHT",
+      "detail": "##   0:00:00  Assert failed in mac_pe_pipe: formal/mac_pe_formal.svh:108.13-108.52 ($formal/mac_pe_formal.svh:108$assert$97)",
+      "cex_vcd": "formal/reports/mac_pe_bug_cex.vcd",
+      "sec": 0.059
+    },
+    {
+      "module": "mac_accel_top",
+      "abstraction": "FIFO Depth Abstraction (IN_FIFO_DEPTH=2, OUT_FIFO_DEPTH=2)",
+      "bmc_depth": 16,
+      "bmc_status": "PASS",
+      "bmc_sec": 3.452,
+      "covers_reached": 2,
+      "cover_sec": 0.095
+    }
+  ]
+}

@@ -61,4 +61,8 @@ module skid_fifo #(
             endcase
         end
     end
+
+`ifdef FORMAL_SKID_FIFO
+    `include "formal/skid_fifo_formal.svh"
+`endif
 endmodule

@@ -191,4 +191,8 @@ module mac_accel_top #(
             default: csr_rdata = 32'hDEAD_BEEF;
         endcase
     end
+
+`ifdef FORMAL_TOP
+    `include "formal/mac_accel_top_formal.svh"
+`endif
 endmodule
